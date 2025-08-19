@@ -48,6 +48,39 @@
   </script>
 </head>
 <body>
+   <div id="robot"></div>
+
+  <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+<script>
+  const socket = io();
+
+  // Select robot element
+  const robot = document.getElementById("robot");
+
+  // Initial position
+  let x = window.innerWidth / 2;
+  let y = window.innerHeight / 2;
+
+  // Listen for updates from backend
+  socket.on("update", (data) => {
+    if (data === "up") y -= 20;
+    if (data === "down") y += 20;
+    if (data === "left") x -= 20;
+    if (data === "right") x += 20;
+
+    robot.style.left = x + "px";
+    robot.style.top = y + "px";
+  });
+
+  // Send movement commands on arrow key press
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp") socket.emit("move", "up");
+    if (e.key === "ArrowDown") socket.emit("move", "down");
+    if (e.key === "ArrowLeft") socket.emit("move", "left");
+    if (e.key === "ArrowRight") socket.emit("move", "right");
+  });
+</script>
+
   <div id="info">
     <strong>Robot Simulator</strong><br>
     Use the control panel to adjust the robot camera view rotation.
@@ -190,7 +223,7 @@
   }
 
   // === WEBSOCKET ===
-  const ws = new WebSocket("ws://localhost:8080");
+  const ws = new WebSocket("ws://localhost:8765");
   ws.onopen = () => {
     console.log("WebSocket connected");
     ws.send(JSON.stringify({ type: "connection", message: "Robot simulator connected." }));

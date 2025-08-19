@@ -1,10 +1,27 @@
 import asyncio
 import json
 import websockets
-from flask import Flask, request, jsonify
+# from flask import Flask, request, jsonify
 import threading
+from flask_socketio import SocketIO, emit
+# app = Flask(__name__)
+from flask import Flask, request, jsonify, send_from_directory   # add send_from_directory
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder='.')
+socketio = SocketIO(app, cors_allowed_origins="*")
+# ---------------------------
+# Serve index.html at root
+# ---------------------------
+@app.route('/')
+def index():
+    return send_from_directory('.', 'index.html')
+@socketio.on("move")
+def handle_move(data):
+    print(f"Robot command: {data}")  # Debug log
+    emit("update", data, broadcast=True)
+
+if __name__ == "__main__":
+    socketio.run(app, debug=True)
 
 # --- CORS: allow simple cross-origin calls from control page ---
 @app.after_request
@@ -184,8 +201,8 @@ def start_flask():
 async def main():
     global async_loop
     async_loop = asyncio.get_running_loop()
-    ws_server = await websockets.serve(ws_handler, "localhost", 8080)
-    print("WebSocket server started on ws://localhost:8080")
+    ws_server = await websockets.serve(ws_handler, "localhost", 8765)
+    print("WebSocket server started on ws://localhost:8765")
     await ws_server.wait_closed()
 
 # ---------------------------
